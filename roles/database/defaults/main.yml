@@ -1,0 +1,6 @@
+---
+postgresql_package_name: postgresql
+postgresql_service_name: postgresql
+postgresql_database_name: ansible_lab
+postgresql_application_user: ansible_app
+postgresql_port: 5432

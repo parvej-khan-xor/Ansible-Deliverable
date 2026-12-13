@@ -1,0 +1,66 @@
+---
+- name: Install application packages
+  ansible.builtin.apt:
+    name: "{{ application_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create application system group
+  ansible.builtin.group:
+    name: "{{ application_system_user }}"
+    system: true
+    state: present
+
+- name: Create application system user
+  ansible.builtin.user:
+    name: "{{ application_system_user }}"
+    group: "{{ application_system_user }}"
+    system: true
+    create_home: false
+    shell: /usr/sbin/nologin
+    state: present
+
+- name: Create application directory
+  ansible.builtin.file:
+    path: "{{ application_root }}"
+    state: directory
+    owner: "{{ application_system_user }}"
+    group: "{{ application_system_user }}"
+    mode: "0755"
+- name: Deploy Flask application
+  ansible.builtin.template:
+    src: app.py.j2
+    dest: "{{ application_root }}/app.py"
+    owner: "{{ application_system_user }}"
+    group: "{{ application_system_user }}"
+    mode: "0644"
+  notify: "application : Reload and restart application service"
+
+- name: Deploy database environment file
+  ansible.builtin.template:
+    src: application.env.j2
+    dest: "/etc/{{ application_service_name }}.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: "application : Reload and restart application service"
+
+- name: Deploy systemd service unit
+  ansible.builtin.template:
+    src: three-tier-app.service.j2
+    dest: "/etc/systemd/system/{{ application_service_name }}.service"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: "application : Reload and restart application service"
+
+- name: Apply pending application service changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Enable and start application service
+  ansible.builtin.systemd_service:
+    name: "{{ application_service_name }}"
+    state: started
+    enabled: true

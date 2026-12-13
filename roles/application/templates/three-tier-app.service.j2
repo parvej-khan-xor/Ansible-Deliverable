@@ -1,0 +1,16 @@
+[Unit]
+Description=Three-tier Flask application
+After=network.target
+
+[Service]
+Type=simple
+User={{ application_system_user }}
+Group={{ application_system_user }}
+WorkingDirectory={{ application_root }}
+EnvironmentFile=/etc/{{ application_service_name }}.env
+ExecStart=/usr/bin/python3 -m gunicorn --workers 2 --bind {{ application_bind_address }}:{{ application_port }} app:app
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

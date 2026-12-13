@@ -1,0 +1,38 @@
+from contextlib import closing
+import os
+
+import psycopg2
+from flask import Flask, jsonify
+
+app = Flask(__name__)
+
+
+@app.get("/")
+def index():
+    return jsonify(
+        service={{ application_service_name | to_json }},
+        status="running",
+    )
+
+
+@app.get("/health")
+def health():
+    try:
+        with closing(
+            psycopg2.connect(
+                host=os.environ["DB_HOST"],
+                port=os.environ.get("DB_PORT", "5432"),
+                dbname=os.environ["DB_NAME"],
+                user=os.environ["DB_USER"],
+                password=os.environ["DB_PASSWORD"],
+                connect_timeout=3,
+            )
+        ) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT 1")
+                cursor.fetchone()
+    except psycopg2.Error:
+        app.logger.exception("Database health check failed")
+        return jsonify(status="unhealthy"), 503
+
+    return jsonify(status="ok", database="connected")
