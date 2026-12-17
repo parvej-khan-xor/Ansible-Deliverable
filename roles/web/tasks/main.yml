@@ -12,18 +12,6 @@
     state: absent
   notify: "web : Reload Nginx"
 
-- name: Ensure the website directory exists
-  ansible.builtin.file:
-    path: /var/www/html
-    state: directory
-    mode: "0755"
-
-- name: Deploy the home page from its template
-  ansible.builtin.template:
-    src: index.html.j2
-    dest: /var/www/html/index.html
-    mode: "0644"
-
 - name: Install the lab Nginx configuration
   ansible.builtin.template:
     src: lab-site.conf.j2

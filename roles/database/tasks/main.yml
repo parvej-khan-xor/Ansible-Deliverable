@@ -37,7 +37,6 @@
     name: "{{ postgresql_application_user }}"
     password: "{{ vault_postgresql_password }}"
     encrypted: true
-    role_attr_flags: LOGIN
     state: present
     login_unix_socket: /var/run/postgresql
   become_user: postgres

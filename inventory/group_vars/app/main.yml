@@ -1,4 +1,5 @@
 ---
+application_port: 8000
 application_database_host: "{{ hostvars[groups['database'][0]]['ansible_host'] }}"
 application_database_port: "{{ hostvars[groups['database'][0]]['postgresql_port'] }}"
 application_database_name: "{{ hostvars[groups['database'][0]]['postgresql_database_name'] }}"
